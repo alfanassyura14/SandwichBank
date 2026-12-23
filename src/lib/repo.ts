@@ -61,7 +61,8 @@ export function supabaseRepo(db: SupabaseClient, userId: string, fallbackName: s
       if (error) throw error
     },
     async saveProfile(p) {
-      const { error } = await db.from('profiles').upsert({ user_id: userId, ...p })
+      // Baris profil dibuat trigger database saat daftar; .single() gagal kalau barisnya tidak ada.
+      const { error } = await db.from('profiles').update(p).eq('user_id', userId).select('user_id').single()
       if (error) throw error
     },
   }
