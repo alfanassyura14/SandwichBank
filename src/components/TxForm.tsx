@@ -31,7 +31,6 @@ export function TxForm({ tx, preset, onClose }: { tx?: Transaction; preset?: Par
     setCat(r.category)
     setAmount(r.amount ?? 0)
     setDate(r.date ?? isoDate())
-    setNote(r.store)
     setScanned(true)
   }
   const twin = scanned && type === 'expense' && amount > 0 && data.transactions.find(t => t.type === 'expense' && t.date === date && t.amount === amount)

@@ -44,7 +44,7 @@ Kalau environment variable diubah, lakukan deploy ulang. Setiap push ke `main` o
 ## Scan struk
 
 Foto struk dibaca di perangkat pengguna dengan Tesseract.js, tanpa server dan tanpa API key. File OCR disalin
-dari `node_modules` ke `public/ocr` oleh `vite.config.ts`. Total, tanggal, dan nama toko dicari di
+dari `node_modules` ke `public/ocr` oleh `vite.config.ts`. Total, tanggal, dan kategori dicari di
 `src/lib/receipt.ts`; tambahkan nama toko baru di daftar `merchants`.
 
 ## Cara hitung "aman dipakai"

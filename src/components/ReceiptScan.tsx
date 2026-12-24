@@ -12,7 +12,7 @@ export function ReceiptScan({ onResult }: { onResult(r: Receipt): void }) {
   useEffect(() => () => job.current?.abort(), [])
 
   const use = (r: Receipt, sure: boolean) => {
-    if (!r.amount && !r.date && !r.store) return setMessage('Tulisannya belum terbaca. Coba foto lebih dekat dan terang, atau tempel teksnya.')
+    if (!r.amount && !r.date) return setMessage('Struknya belum terbaca. Foto lagi dari dekat, tegak, dan terang, atau tempel teksnya.')
     onResult(r)
     setPasting(false)
     setText('')
@@ -26,7 +26,7 @@ export function ReceiptScan({ onResult }: { onResult(r: Receipt): void }) {
     setPct(0)
     try {
       const { readImage } = await import('../lib/ocr')
-      const readings = await readImage(image, r => pickReceipt(r).sure, setPct, ctl.signal)
+      const readings = await readImage(image, r => { const { receipt, sure } = pickReceipt(r); return { sure, found: !!(receipt.amount || receipt.date) } }, setPct, ctl.signal)
       const { receipt, sure } = pickReceipt(readings)
       if (!ctl.signal.aborted) use(receipt, sure)
     } catch (e) {

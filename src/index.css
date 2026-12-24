@@ -35,8 +35,11 @@
   .btn-soft { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
   .icon-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; flex: none; }
   .icon-btn:hover { background: var(--track); }
-  .field { display: grid; gap: .375rem; font-size: .9375rem; font-weight: 600; }
+  .field { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: .375rem; font-size: .9375rem; font-weight: 600; }
   .input { width: 100%; min-height: 48px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--ink) 50%, var(--bg)); background: var(--bg); color: var(--ink); padding: 0 .875rem; font-size: 1rem; font-weight: 400; }
+  /* iOS memberi lebar dan tinggi sendiri pada kolom tanggal, sampai menimpa kolom di sebelahnya. */
+  .input[type='date'] { appearance: none; -webkit-appearance: none; display: flex; align-items: center; min-width: 0; max-width: 100%; }
+  .input::-webkit-date-and-time-value { margin: 0; text-align: left; }
   .chip { display: inline-flex; min-height: 44px; align-items: center; gap: .4rem; border: 1px solid var(--line); border-radius: 12px; padding: 0 .75rem; font-size: .875rem; white-space: nowrap; }
   .chip[aria-pressed='true'] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
   .card { background: var(--card); border-radius: 20px; padding: 1.125rem; }

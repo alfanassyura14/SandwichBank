@@ -1,22 +1,22 @@
 import { isoDate } from './format'
 
-export interface Receipt { amount: number | null; date: string | null; store: string; category: string; proof: boolean | null }
+export interface Receipt { amount: number | null; date: string | null; category: string; proof: boolean | null }
 export interface Reading { text: string; confidence: number }
 
-/** Nama yang sering muncul di struk. Pola yang lebih khusus ditaruh lebih dulu. */
-const merchants: [RegExp, string, string][] = [
-  [/\bgo-?\s?food\b/i, 'GoFood', 'makan'],
-  [/\bgrab\s?food\b/i, 'GrabFood', 'makan'],
-  [/\bshopee\s?food\b/i, 'ShopeeFood', 'makan'],
-  [/\b(kfc|mc\s?donald'?s?|starbucks|solaria|mixue|hokben|richeese|janji jiwa|kopi kenangan|pizza hut|burger king|chatime)\b/i, '', 'makan'],
-  [/\b(warung|rumah makan|resto(ran)?|cafe|kafe|kopi|bakso|sate|ayam|seblak|bakery)\b/i, '-', 'makan'],
-  [/\b(pertamina|spbu|gojek|go-?ride|go-?car|grab|maxim|bluebird|transjakarta|kereta api|kai access|mrt jakarta)\b/i, '', 'transport'],
-  [/\b(apotek|apotik|kimia farma|guardian|watsons|halodoc|klinik|rumah sakit|puskesmas)\b/i, '-', 'kesehatan'],
-  [/\b(pln|token listrik|pdam)\b/i, '', 'rumah'],
-  [/\b(telkomsel|indosat|im3|xl axiata|smartfren|indihome|by\.?u|paket data)\b/i, '', 'pulsa'],
-  [/\b(cgv|cinepolis|xxi|netflix|spotify|steam|timezone)\b/i, '', 'hiburan'],
-  [/\b(gramedia|spp|uang kuliah)\b/i, '', 'pendidikan'],
-  [/\b(indomaret|alfamart|alfamidi|superindo|super indo|hypermart|transmart|lotte ?mart|tokopedia|shopee|lazada|blibli|tiktok shop|miniso|uniqlo|mr\.? ?diy|lawson|familymart)\b/i, '', 'belanja'],
+/** Kata di struk untuk menebak kategori. Pola yang lebih khusus ditaruh lebih dulu. */
+const merchants: [RegExp, string][] = [
+  [/\bgo-?\s?food\b/i, 'makan'],
+  [/\bgrab\s?food\b/i, 'makan'],
+  [/\bshopee\s?food\b/i, 'makan'],
+  [/\b(kfc|mc\s?donald'?s?|starbucks|solaria|mixue|hokben|richeese|janji jiwa|kopi kenangan|pizza hut|burger king|chatime)\b/i, 'makan'],
+  [/\b(warung|rumah makan|resto(ran)?|cafe|kafe|kopi|bakso|sate|ayam|seblak|bakery)\b/i, 'makan'],
+  [/\b(pertamina|spbu|gojek|go-?ride|go-?car|grab|maxim|bluebird|transjakarta|kereta api|kai access|mrt jakarta)\b/i, 'transport'],
+  [/\b(apotek|apotik|kimia farma|guardian|watsons|halodoc|klinik|rumah sakit|puskesmas)\b/i, 'kesehatan'],
+  [/\b(pln|token listrik|pdam)\b/i, 'rumah'],
+  [/\b(telkomsel|indosat|im3|xl axiata|smartfren|indihome|by\.?u|paket data)\b/i, 'pulsa'],
+  [/\b(cgv|cinepolis|xxi|netflix|spotify|steam|timezone)\b/i, 'hiburan'],
+  [/\b(gramedia|spp|uang kuliah)\b/i, 'pendidikan'],
+  [/\b(indomaret|alfamart|alfamidi|superindo|super indo|hypermart|transmart|lotte ?mart|tokopedia|shopee|lazada|blibli|tiktok shop|miniso|uniqlo|mr\.? ?diy|lawson|familymart)\b/i, 'belanja'],
 ]
 
 const months = ['jan', 'feb', 'mar', 'apr', 'mei', 'jun', 'jul', 'agu', 'sep', 'okt', 'nov', 'des']
@@ -83,29 +83,16 @@ function findDate(text: string, today: string) {
   return null
 }
 
-const notStore = /\b(struk|receipt|invoice|nota|jl|jalan|npwp|telp|tlp|hp|kasir|cashier|tanggal|tgl|date|waktu|pukul|jam|selamat|terima kasih|berhasil|sukses|detail|rincian|transaksi|pembayaran|pesanan|order|total|status|rp|kota|kab|kec|no)\b/i
-const title = (s: string) => s.toLowerCase().replace(/(^|[\s.&-])\p{L}/gu, c => c.toUpperCase())
-const firstLine = (lines: string[]) =>
-  lines.slice(0, 8).find(l => (l.match(/\p{L}/gu)?.length ?? 0) >= 4 && !/\d{3}/.test(l) && !notStore.test(l))
-    ?.replace(/^[^\p{L}\d]+|[^\p{L}\d)]+$/gu, '') ?? ''
-
 export function parseReceipt(text: string, today = isoDate()): Receipt {
   const lines = text.split(/\r?\n/).map(clean).filter(Boolean)
   const all = lines.join('\n')
-  let hit: { at: number; store: string; category: string } | null = null
-  for (const [pattern, name, category] of merchants) {
+  let hit: { at: number; category: string } | null = null
+  for (const [pattern, category] of merchants) {
     const m = pattern.exec(all)
-    // '-' berarti kata umum seperti "apotek": pakai baris utuhnya sebagai nama.
-    const line = m && all.slice(all.lastIndexOf('\n', m.index) + 1).split('\n')[0]
-    if (m && (!hit || m.index < hit.at)) hit = { at: m.index, store: name === '-' ? line! : name || title(m[0]), category }
+    if (m && (!hit || m.index < hit.at)) hit = { at: m.index, category }
   }
-  const store = hit?.store ?? firstLine(lines)
   const amount = findAmount(lines)
-  return {
-    amount, proof: prove(lines, amount), date: findDate(all, today),
-    store: (store === store.toUpperCase() && store.length > 4 ? title(store) : store).slice(0, 60),
-    category: hit?.category ?? 'belanja',
-  }
+  return { amount, proof: prove(lines, amount), date: findDate(all, today), category: hit?.category ?? 'belanja' }
 }
 
 /** Pilih hasil baca terbaik. `sure` kalau nominalnya terbukti, sangat jelas, atau sama di dua kali baca. */
@@ -115,5 +102,7 @@ export function pickReceipt(readings: Reading[], today = isoDate()): { receipt: 
   const good = all.filter(r => r.receipt.amount && r.receipt.proof !== false && r.confidence >= 50)
   const agreed = good.find(r => r.receipt.proof || r.confidence >= 92 || good.some(o => o !== r && o.receipt.amount === r.receipt.amount))
   const best = agreed ?? good[0] ?? all[0]
-  return { receipt: best.receipt, sure: !!agreed }
+  // Tanggal boleh diambil dari hasil baca lain kalau di hasil terbaik tidak terbaca.
+  const date = best.receipt.date ?? all.find(r => r.receipt.date)?.receipt.date ?? null
+  return { receipt: { ...best.receipt, date }, sure: !!agreed }
 }
