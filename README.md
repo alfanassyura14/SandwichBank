@@ -1,53 +1,37 @@
 # SandwichBank
 
-Catatan uang untuk generasi sandwich: atur porsi buat keluarga, diri sendiri, dan masa depan.
-React, Vite, TypeScript, Tailwind CSS, Supabase, Netlify.
+Aplikasi pencatat uang untuk Gen Z yang jadi generasi sandwich: membiayai hidup sendiri sambil ikut
+menanggung orang tua, adik, atau keluarga lain.
 
-## Jalankan di laptop
+**Coba di sini: https://sandwichbank.netlify.app**
 
-```
-npm install
-npm run dev
-```
+## Buat apa?
 
-Tanpa Supabase, aplikasi tetap bisa dicoba lewat tombol demo. Data demo hanya tersimpan di browser.
-`npm test` menguji hitungan, `npm run build` mengecek tipe dan membuat folder `dist`.
+Gaji masuk, lalu terbagi ke mana-mana: kiriman ke rumah, tagihan, kebutuhan sendiri, dan tabungan yang
+sering tidak kebagian. SandwichBank membantu melihat pembagian itu dengan jelas, seperti lapisan sandwich:
 
-## 1. Supabase
+- **Keluarga:** uang untuk orang-orang yang kamu tanggung
+- **Diri sendiri:** kebutuhan dan jajanmu
+- **Masa depan:** tabungan dan dana darurat
 
-1. Buat proyek baru di dashboard Supabase.
-2. Buka **SQL Editor**, tempel seluruh isi `supabase/schema.sql`, lalu **Run**. Cukup sekali.
-3. Ambil **Project URL** dan **publishable key** (atau anon key) dari pengaturan API proyek.
-4. Isi keduanya di `.env.local`, lalu jalankan ulang `npm run dev`.
-5. Buka **Authentication > URL Configuration**, tambahkan `http://localhost:5173` ke Redirect URLs.
+Kamu yang menentukan porsinya, lalu aplikasi menunjukkan apakah pengeluaranmu masih sesuai.
 
-Jangan pernah memakai secret key, `service_role`, atau password database di aplikasi ini.
-Semua variabel berawalan `VITE_` bisa dilihat pengunjung situs. Publishable key memang aman dipublikasikan
-karena data dijaga Row Level Security.
+## Yang bisa dilakukan
 
-## 2. Netlify
+- **Aman dipakai hari ini:** tahu berapa yang boleh dibelanjakan setelah tagihan dan jatah keluarga disisihkan
+- **Catat uang:** masuk, keluar, dan nabung, termasuk pengeluaran itu buat siapa
+- **Scan struk:** foto struk atau tempel teksnya, lalu nominal dan tanggal terisi untuk dicek
+- **Keluarga:** atur jatah bulanan tiap orang dan lihat berapa yang sudah terkirim
+- **Anggaran:** beri batas belanja per kategori
+- **Tabungan:** kejar target seperti dana darurat
+- **Tagihan:** pantau jatuh tempo dan yang belum dibayar
+- **Laporan:** lihat ringkasan bulanan dan unduh datanya
 
-1. Unggah proyek ini ke repositori GitHub. `.env.local` sudah otomatis diabaikan.
-2. Di Netlify, pilih **Add new project > Import an existing project**, lalu pilih repositorinya.
-   Perintah build dan folder hasil sudah diatur di `netlify.toml`.
-3. Sebelum deploy, tambahkan environment variable `VITE_SUPABASE_URL` dan `VITE_SUPABASE_PUBLISHABLE_KEY`.
-4. Setelah alamat situs jadi, isi alamat itu sebagai **Site URL** dan **Redirect URL** di Supabase
-   (Authentication > URL Configuration). Tanpa ini, link konfirmasi email dan reset password salah arah.
+Tampilannya dibuat untuk HP dan bisa dipasang di layar utama. Ada juga mode demo untuk mencoba tanpa akun.
 
-Kalau environment variable diubah, lakukan deploy ulang. Setiap push ke `main` otomatis menayangkan versi baru.
+## Privasi
 
-## Sebelum dibuka untuk umum
-
-- Pasang SMTP sendiri di Supabase, karena kuota email bawaannya sangat kecil.
-- Cek aturan penggunaan kata "Bank" pada nama produk di Indonesia.
-
-## Scan struk
-
-Foto struk dibaca di perangkat pengguna dengan Tesseract.js, tanpa server dan tanpa API key. File OCR disalin
-dari `node_modules` ke `public/ocr` oleh `vite.config.ts`. Total, tanggal, dan kategori dicari di
-`src/lib/receipt.ts`; tambahkan nama toko baru di daftar `merchants`.
-
-## Cara hitung "aman dipakai"
-
-Uang di tangan, dikurangi tagihan bulan ini yang belum lunas, dikurangi jatah keluarga yang belum terkirim,
-lalu dibagi sisa hari di bulan ini. Uang yang ditabung sudah tidak dihitung sebagai uang di tangan.
+- Catatanmu hanya bisa dibuka lewat akunmu sendiri di aplikasi.
+- Foto struk dibaca langsung di perangkatmu, tidak dikirim atau disimpan.
+- SandwichBank hanya alat pencatat, bukan bank. Aplikasi ini tidak menyimpan atau memindahkan uang,
+  dan tidak meminta nomor rekening atau PIN.
