@@ -34,7 +34,7 @@ karena data dijaga Row Level Security.
 4. Setelah alamat situs jadi, isi alamat itu sebagai **Site URL** dan **Redirect URL** di Supabase
    (Authentication > URL Configuration). Tanpa ini, link konfirmasi email dan reset password salah arah.
 
-Kalau environment variable diubah, lakukan deploy ulang.
+Kalau environment variable diubah, lakukan deploy ulang. Setiap push ke `main` otomatis menayangkan versi baru.
 
 ## Sebelum dibuka untuk umum
 
