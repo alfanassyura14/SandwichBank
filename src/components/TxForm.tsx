@@ -4,7 +4,9 @@ import { goalSaved } from '../lib/calc'
 import { expenseCategories, incomeCategories } from '../lib/categories'
 import { useStore } from '../lib/data'
 import { isoDate, rp } from '../lib/format'
+import type { Receipt } from '../lib/receipt'
 import type { Transaction, TxType } from '../lib/types'
+import { ReceiptScan } from './ReceiptScan'
 import { MoneyInput, Sheet, SheetForm } from './ui'
 
 const types: [TxType, string][] = [['expense', 'Keluar'], ['income', 'Masuk'], ['saving', 'Nabung']]
@@ -21,6 +23,18 @@ export function TxForm({ tx, preset, onClose }: { tx?: Transaction; preset?: Par
   const [goal, setGoal] = useState(start?.goal_id ?? data.goals[0]?.id ?? '')
   const [note, setNote] = useState(start?.note ?? '')
   const [date, setDate] = useState(start?.date ?? isoDate())
+
+  const [scanned, setScanned] = useState(false)
+
+  const fill = (r: Receipt) => {
+    setType('expense')
+    setCat(r.category)
+    setAmount(r.amount ?? 0)
+    setDate(r.date ?? isoDate())
+    setNote(r.store)
+    setScanned(true)
+  }
+  const twin = scanned && type === 'expense' && amount > 0 && data.transactions.find(t => t.type === 'expense' && t.date === date && t.amount === amount)
 
   const cats = type === 'income' ? incomeCategories : expenseCategories
   const changeType = (t: TxType) => { setType(t); setCat(t === 'income' ? 'gaji' : 'makan') }
@@ -45,12 +59,14 @@ export function TxForm({ tx, preset, onClose }: { tx?: Transaction; preset?: Par
   return (
     <Sheet title={tx ? 'Ubah catatan' : 'Catat uang'} onClose={onClose}>
       <SheetForm onSave={save} onDone={onClose} onDelete={tx && (() => remove('transactions', tx.id))} disabled={!amount || noGoal}>
+        {!tx && !preset && <ReceiptScan onResult={fill} />}
         {!tx?.bill_id && (
           <div className="grid grid-cols-3 gap-2" role="group" aria-label="Jenis">
             {types.map(([t, label]) => <button key={t} type="button" className="chip justify-center font-semibold" aria-pressed={type === t} onClick={() => changeType(t)}>{label}</button>)}
           </div>
         )}
         <MoneyInput label="Nominal" big autoFocus value={amount} onChange={setAmount} />
+        {twin && <p role="alert" className="text-sm font-semibold text-danger">Sudah ada catatan {rp(twin.amount)} di tanggal ini{twin.note && ` (${twin.note})`}. Jangan sampai tercatat dua kali.</p>}
         {type === 'saving' ? (noGoal
           ? <p>Belum ada target tabungan. <button type="button" className="font-bold underline" onClick={() => { onClose(); navigate('/tabungan') }}>Buat target dulu</button></p>
           : <>

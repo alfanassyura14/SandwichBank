@@ -41,6 +41,12 @@ Kalau environment variable diubah, lakukan deploy ulang.
 - Pasang SMTP sendiri di Supabase, karena kuota email bawaannya sangat kecil.
 - Cek aturan penggunaan kata "Bank" pada nama produk di Indonesia.
 
+## Scan struk
+
+Foto struk dibaca di perangkat pengguna dengan Tesseract.js, tanpa server dan tanpa API key. File OCR disalin
+dari `node_modules` ke `public/ocr` oleh `vite.config.ts`. Total, tanggal, dan nama toko dicari di
+`src/lib/receipt.ts`; tambahkan nama toko baru di daftar `merchants`.
+
 ## Cara hitung "aman dipakai"
 
 Uang di tangan, dikurangi tagihan bulan ini yang belum lunas, dikurangi jatah keluarga yang belum terkirim,
