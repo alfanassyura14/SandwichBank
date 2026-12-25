@@ -6,7 +6,7 @@ const url = import.meta.env.VITE_SUPABASE_URL?.trim()
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim()
 export const supabase: SupabaseClient | null = url && key ? createClient(url, key) : null
 
-export const defaultProfile: Profile = { name: '', share_family: 30, share_self: 50, share_future: 20 }
+export const defaultProfile: Profile = { name: '', share_family: 30, share_self: 50, share_future: 20, payday: null }
 export type Draft<K extends TableName> = Omit<Tables[K], 'id'>
 
 export interface Repo {
@@ -20,7 +20,7 @@ export interface Repo {
 const columns: Record<TableName, string> = {
   dependents: 'id,name,relation,monthly_limit',
   goals: 'id,name,target,deadline',
-  bills: 'id,name,amount,due_day,category,dependent_id',
+  bills: 'id,name,amount,due_day,category,dependent_id,created_at',
   budgets: 'id,category,amount',
   transactions: 'id,type,amount,category,note,date,dependent_id,goal_id,bill_id,bill_period',
 }
@@ -40,7 +40,7 @@ export function supabaseRepo(db: SupabaseClient, userId: string, fallbackName: s
   return {
     async load() {
       const [profile, dependents, goals, bills, budgets, transactions] = await Promise.all([
-        db.from('profiles').select('name,share_family,share_self,share_future').maybeSingle(),
+        db.from('profiles').select('name,share_family,share_self,share_future,payday').maybeSingle(),
         all('dependents'), all('goals'), all('bills'), all('budgets'), all('transactions'),
       ])
       if (profile.error) throw profile.error
@@ -85,7 +85,7 @@ export function demoRepo(): Repo {
     async load() { return read() },
     async insert(table, row) {
       const d = read()
-      const created = { ...row, id: crypto.randomUUID() }
+      const created = { ...row, id: crypto.randomUUID(), created_at: new Date().toISOString() }
       ;(d[table] as unknown[]).push(created)
       write(d)
       return created as never

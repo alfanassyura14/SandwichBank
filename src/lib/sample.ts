@@ -29,7 +29,7 @@ export function sampleData(): Data {
     add(m, 21, 'expense', 120_000, 'pulsa', 'Internet', { bill_id: 'internet', bill_period: m })
   }
   return {
-    profile: { name: 'Raka', share_family: 30, share_self: 50, share_future: 20 },
+    profile: { name: 'Raka', share_family: 30, share_self: 50, share_future: 20, payday: 1 },
     dependents: [
       { id: 'ibu', name: 'Ibu', relation: 'Orang tua', monthly_limit: 1_500_000 },
       { id: 'dimas', name: 'Dimas', relation: 'Adik', monthly_limit: 600_000 },

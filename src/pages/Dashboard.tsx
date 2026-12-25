@@ -5,7 +5,7 @@ import { Sandwich } from '../components/Sandwich'
 import { TxForm } from '../components/TxForm'
 import { TxRow } from '../components/TxRow'
 import { Empty } from '../components/ui'
-import { billPayment, categorySpent, dueDate, inMonth, layers, safeToSpend, totals, trend } from '../lib/calc'
+import { billPeriods, categorySpent, inMonth, layers, safeToSpend, totals, trend } from '../lib/calc'
 import { category } from '../lib/categories'
 import { useStore } from '../lib/data'
 import { dateShort, isoDate, monthOf, rp, rpShort } from '../lib/format'
@@ -25,7 +25,7 @@ export default function Dashboard() {
   const target = { family: profile.share_family, self: profile.share_self, future: profile.share_future }
   const spent = l.family + l.self + l.future > 0
   const recent = data.transactions.map((tx, i) => ({ tx, i })).sort((a, b) => b.tx.date.localeCompare(a.tx.date) || b.i - a.i).slice(0, 5).map(r => r.tx)
-  const bills = data.bills.filter(b => !billPayment(data, b.id, month)).sort((a, b) => a.due_day - b.due_day).slice(0, 3)
+  const bills = billPeriods(data, today).filter(p => !p.paid).slice(0, 3)
   const tight = data.budgets.map(b => ({ ...b, used: categorySpent(data, b.category, month) })).filter(b => b.used >= b.amount * 0.8)
 
   return (
@@ -34,11 +34,11 @@ export default function Dashboard() {
         <div className="mx-auto grid max-w-5xl items-center gap-7 px-5 pt-6 pb-9 md:grid-cols-2 md:gap-12 lg:px-8 lg:py-10">
           <div>
             <p className="mb-4 font-semibold">Hai{profile.name && `, ${profile.name}`}!</p>
-            <p>{s.safe >= 0 ? 'Aman dipakai hari ini' : 'Uangmu kurang buat kewajiban bulan ini'}</p>
+            <p>{s.safe >= 0 ? 'Aman dipakai hari ini' : `Uangmu kurang buat kewajiban ${profile.payday ? 'sampai gajian' : 'bulan ini'}`}</p>
             <h1 className="num !text-5xl">{s.safe >= 0 ? rp(s.perDay) : rp(-s.safe)}</h1>
-            <p className="mt-2 text-[15px]">{s.safe >= 0 ? `Sisa aman ${rp(s.safe)} untuk ${s.daysLeft} hari lagi.` : 'Cek lagi tagihan atau jatah keluarga yang bisa ditunda.'}</p>
+            <p className="mt-2 text-[15px]">{s.safe >= 0 ? `Sisa aman ${rp(s.safe)} untuk ${s.daysLeft} hari${profile.payday ? `, sampai gajian ${dateShort(s.nextPay)}` : ' lagi'}.` : 'Cek lagi tagihan atau jatah keluarga yang bisa ditunda.'}</p>
             <dl className="num mt-5 grid gap-1.5 text-[15px]">
-              {[['Uang di tangan', s.balance], ['Tagihan belum dibayar', 0 - s.bills], ['Jatah keluarga belum terkirim', 0 - s.family]].map(([k, v]) => (
+              {[['Uang di tangan', s.balance], [profile.payday ? 'Tagihan sebelum gajian' : 'Tagihan belum dibayar', 0 - s.bills], ['Jatah keluarga belum terkirim', 0 - s.family]].map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-4 border-t border-current/20 pt-1.5"><dt>{k}</dt><dd className="font-bold">{rp(Number(v))}</dd></div>
               ))}
             </dl>
@@ -68,10 +68,9 @@ export default function Dashboard() {
           )}
           <section>
             <h2 className="mb-2">Tagihan berikutnya</h2>
-            {bills.length ? <ul>{bills.map(b => {
-              const due = dueDate(b, month)
-              return <li key={b.id} className="flex items-center justify-between gap-3 border-b border-line py-2.5"><span>{b.name}<span className={`block text-sm ${due < today ? 'font-bold text-danger' : 'text-muted'}`}>{due < today ? 'Lewat jatuh tempo, ' : ''}{dateShort(due)}</span></span><b className="num">{rp(b.amount)}</b></li>
-            })}</ul> : <p className="text-muted">{data.bills.length ? 'Semua tagihan bulan ini sudah lunas.' : 'Belum ada tagihan rutin.'}</p>}
+            {bills.length ? <ul>{bills.map(({ bill: b, month, due }) => {
+              return <li key={b.id + month} className="flex items-center justify-between gap-3 border-b border-line py-2.5"><span>{b.name}<span className={`block text-sm ${due < today ? 'font-bold text-danger' : 'text-muted'}`}>{due < today ? 'Lewat jatuh tempo, ' : ''}{dateShort(due)}</span></span><b className="num">{rp(b.amount)}</b></li>
+            })}</ul> : <p className="text-muted">{data.bills.length ? 'Semua tagihan sudah lunas.' : 'Belum ada tagihan rutin.'}</p>}
             <Link className={more} to="/tagihan">Kelola tagihan</Link>
           </section>
         </div>

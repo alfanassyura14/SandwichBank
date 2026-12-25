@@ -2,7 +2,7 @@ import { Check, Pencil, Plus } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { TxForm } from '../components/TxForm'
 import { Empty, Meter, MoneyInput, PageHead, Sheet, SheetForm } from '../components/ui'
-import { billPayment, categorySpent, dependentSpent, dueDate, goalSaved } from '../lib/calc'
+import { billPeriods, categorySpent, dependentSpent, goalSaved, payCycle, type BillPeriod } from '../lib/calc'
 import { category, expenseCategories } from '../lib/categories'
 import { useStore } from '../lib/data'
 import { dateShort, isoDate, monthLabel, monthOf, rp } from '../lib/format'
@@ -18,15 +18,15 @@ export function Family() {
   const { data } = useStore()
   const [edit, setEdit] = useState<Dependent | 'new' | null>(null)
   const [send, setSend] = useState<Partial<Transaction> | null>(null)
-  const month = thisMonth()
-  const total = data.dependents.reduce((a, p) => a + dependentSpent(data, p.id, month), 0)
+  const cycle = payCycle(data.profile.payday, isoDate())
+  const total = data.dependents.reduce((a, p) => a + dependentSpent(data, p.id, cycle), 0)
   return (
     <Page>
       <PageHead title="Keluarga"><AddButton onClick={() => setEdit('new')}>Tambah orang</AddButton></PageHead>
       {data.dependents.length ? <>
-        <p className="mb-5 text-muted">{monthLabel(month)}: sudah terkirim <b className="text-ink">{rp(total)}</b></p>
+        <p className="mb-5 text-muted">{data.profile.payday ? `Sejak gajian ${dateShort(cycle.start)}` : monthLabel(thisMonth())}: sudah terkirim <b className="text-ink">{rp(total)}</b></p>
         <div className={grid}>{data.dependents.map(p => {
-          const spent = dependentSpent(data, p.id, month)
+          const spent = dependentSpent(data, p.id, cycle)
           const over = p.monthly_limit > 0 && spent > p.monthly_limit
           return (
             <article key={p.id} className="card grid gap-3">
@@ -159,10 +159,9 @@ export function Bills() {
   const [edit, setEdit] = useState<Bill | 'new' | null>(null)
   const [busy, setBusy] = useState('')
   const today = isoDate()
-  const month = monthOf(today)
-  const toggle = async (b: Bill) => {
-    setBusy(b.id)
-    const paid = billPayment(data, b.id, month)
+  const periods = billPeriods(data, today)
+  const toggle = async ({ bill: b, month, paid }: BillPeriod) => {
+    setBusy(b.id + month)
     await (paid ? remove('transactions', paid.id) : insert('transactions', {
       type: 'expense', amount: b.amount, category: b.category, note: b.name, date: today,
       dependent_id: b.dependent_id, goal_id: null, bill_id: b.id, bill_period: month,
@@ -174,19 +173,18 @@ export function Bills() {
       <PageHead title="Tagihan"><AddButton onClick={() => setEdit('new')}>Tambah tagihan</AddButton></PageHead>
       {data.bills.length ? <>
         <p className="mb-5 text-muted">Tandai lunas setelah kamu bayar sendiri. Pengeluarannya langsung tercatat.</p>
-        <div className="grid gap-3">{[...data.bills].sort((a, b) => a.due_day - b.due_day).map(b => {
-          const paid = billPayment(data, b.id, month)
-          const due = dueDate(b, month)
+        <div className="grid gap-3">{periods.map(p => {
+          const { bill: b, month, due, paid } = p
           const late = !paid && due < today
           return (
-            <article key={b.id} className="card">
+            <article key={b.id + month} className="card">
               <div className="flex justify-between gap-3">
-                <div><h2>{b.name}</h2><p className={`text-[15px] ${late ? 'font-bold text-danger' : 'text-muted'}`}>{paid ? `Lunas ${dateShort(paid.date)}` : late ? `Lewat jatuh tempo ${dateShort(due)}` : `Jatuh tempo ${dateShort(due)}`}</p></div>
+                <div><h2>{b.name}</h2><p className={`text-[15px] ${late ? 'font-bold text-danger' : 'text-muted'}`}>{paid ? `Lunas ${dateShort(paid.date)}, untuk jatuh tempo ${dateShort(due)}` : late ? `Lewat jatuh tempo ${dateShort(due)}` : `Jatuh tempo ${dateShort(due)}`}</p></div>
                 <EditButton name={b.name} onClick={() => setEdit(b)} />
               </div>
               <div className="mt-2 flex items-center justify-between gap-3">
                 <b className="num text-xl">{rp(paid?.amount ?? b.amount)}</b>
-                <button className={`btn ${paid ? 'btn-soft' : ''}`} disabled={busy === b.id} onClick={() => toggle(b)}>{paid ? 'Batalkan lunas' : <><Check size={20} aria-hidden />Tandai lunas</>}</button>
+                <button className={`btn ${paid ? 'btn-soft' : ''}`} disabled={busy === b.id + month} onClick={() => toggle(p)}>{paid ? 'Batalkan lunas' : <><Check size={20} aria-hidden />Tandai lunas</>}</button>
               </div>
             </article>
           )
