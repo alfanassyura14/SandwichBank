@@ -18,7 +18,8 @@ Kamu yang menentukan porsinya, lalu aplikasi menunjukkan apakah pengeluaranmu ma
 
 ## Yang bisa dilakukan
 
-- **Aman dipakai hari ini:** tahu berapa yang boleh dibelanjakan setelah tagihan dan jatah keluarga disisihkan
+- **Aman dipakai hari ini:** tahu berapa yang boleh dibelanjakan setelah tagihan dan jatah keluarga disisihkan,
+  dihitung sampai tanggal gajianmu berikutnya
 - **Catat uang:** masuk, keluar, dan nabung, termasuk pengeluaran itu buat siapa
 - **Scan struk:** foto struk atau tempel teksnya, lalu nominal dan tanggal terisi untuk dicek
 - **Keluarga:** atur jatah bulanan tiap orang dan lihat berapa yang sudah terkirim

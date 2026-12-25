@@ -41,6 +41,15 @@ export function Settings() {
       <form onSubmit={save} className="grid gap-8 md:grid-cols-2">
         <div className="grid content-start gap-5">
           <label className="field">Nama panggilan<input className="input" maxLength={60} value={p.name} onChange={e => setP({ ...p, name: e.target.value })} /></label>
+          <label className="field">Kamu gajian tanggal berapa?
+            <select className="input" value={p.payday ?? ''} onChange={e => setP({ ...p, payday: Number(e.target.value) || null })}>
+              <option value="">Tidak tentu</option>
+              {Array.from({ length: 31 }, (_, i) => <option key={i} value={i + 1}>Tanggal {i + 1}</option>)}
+            </select>
+            <span className="text-sm font-normal text-muted">{p.payday
+              ? `Sisa aman, tagihan, dan jatah keluarga dihitung sampai gajian berikutnya.${p.payday > 28 ? ' Di bulan yang lebih pendek, dihitung di hari terakhir.' : ''}`
+              : 'Sisa aman dihitung sampai akhir bulan.'}</span>
+          </label>
           <fieldset className="grid gap-4">
             <legend className="mb-2"><h2>Target porsi sandwich</h2></legend>
             {([['share_family', 'Keluarga', 'family'], ['share_self', 'Diri sendiri', 'self'], ['share_future', 'Masa depan', 'future']] as const).map(([k, label, color]) => (

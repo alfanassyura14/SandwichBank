@@ -18,6 +18,7 @@ const reason = (e: unknown) => {
   const { code, message = '' } = (e ?? {}) as { code?: string; message?: string }
   if (code === '23505') return 'Data ini sudah ada.'
   if (code === '42P01' || code === 'PGRST205') return 'Tabel belum dibuat. Jalankan supabase/schema.sql di SQL Editor.'
+  if (code === '42703' || code === 'PGRST204') return 'Database belum diperbarui. Jalankan file SQL terbaru di folder supabase lewat SQL Editor.'
   if (/fetch|network/i.test(message)) return 'Koneksi bermasalah. Cek internet kamu.'
   return message || 'Terjadi kesalahan.'
 }

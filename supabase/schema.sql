@@ -9,6 +9,8 @@ create table public.profiles (
   share_family int not null default 30 check (share_family between 0 and 100),
   share_self int not null default 50 check (share_self between 0 and 100),
   share_future int not null default 20 check (share_future between 0 and 100),
+  -- tanggal gajian; null = tidak tentu
+  payday int check (payday between 1 and 31),
   check (share_family + share_self + share_future = 100)
 );
 
